@@ -1,0 +1,18 @@
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { openDb } from '../src/db.js';
+import { getOrCreateCard } from '../src/cardcache.js';
+const STUB = new URL('../test/stub-cli.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const log = join(tmpdir(), 'dbg3.log'); writeFileSync(log,'');
+process.env.ZHIHU_CLI_BIN=STUB; process.env.STUB_LOG=log; process.env.DEMO_MODE='0';
+process.env.QUOTA_ZHIHU_SEARCH='10'; process.env.QUOTA_GLOBAL_SEARCH='10';
+const db = openDb(':memory:');
+const a = await getOrCreateCard(db,{title:'医保参保材料'});
+console.log('A', a.source, 'loglines', readFileSync(log,'utf8').trim().split('\n').filter(Boolean).length);
+const before = db.prepare('SELECT COUNT(*) c FROM search_runs').get().c;
+const b = await getOrCreateCard(db,{title:'实验报告提交'});
+const after = db.prepare('SELECT COUNT(*) c FROM search_runs').get().c;
+console.log('B', b.source, b.card.status, 'runsBefore', before, 'runsAfter', after);
+console.log('loglines', readFileSync(log,'utf8').trim().split('\n').filter(Boolean).length);
+console.log('cacheKeys', db.prepare('SELECT title,status,quota_cost FROM card_cache').all());

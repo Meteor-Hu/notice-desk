@@ -1,0 +1,16 @@
+{
+  "name": "notice-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "尾灯 · 把群通知变成现在该做的那一件事",
+  "scripts": {
+    "start": "node server.js",
+    "warm": "node scripts/warm.js",
+    "rehearse": "node scripts/rehearse.js",
+    "test": "node --test test/units.test.mjs && node verify/run-checks.mjs && node verify/run-parse.mjs && node verify/run-store.mjs && node verify/run-acceptance.mjs && node verify/run-profile.mjs && node verify/run-notice.mjs && node verify/run-time.mjs && node verify/run-clock.mjs"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
